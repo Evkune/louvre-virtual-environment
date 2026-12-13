@@ -348,7 +348,6 @@ namespace LouvreVE.Editor
             float rampAngle = Mathf.Atan2(rise, run) * Mathf.Rad2Deg;
             var ramp = CreateCube("AccessibleRamp", root, new Vector3(run * 0.5f, rise * 0.5f - 0.10f, 1.0f), new Vector3(rampLen, 0.20f, 1.84f), stepMat, true);
             ramp.transform.localRotation = Quaternion.Euler(0f, 0f, rampAngle);
-            CreateCube("RampUnderfill", root, new Vector3(run * 0.65f, 0.25f, 1.0f), new Vector3(run * 0.70f, 0.50f, 1.80f), cheekMat, false);
 
             CreateCube("ParapetSouth", root, new Vector3(run * 0.5f, 0.85f, 0.09f), new Vector3(run, 1.70f, 0.18f), cheekMat, true);
             CreateCube("ParapetDivider", root, new Vector3(run * 0.5f, 0.85f, 2.00f), new Vector3(run, 1.70f, 0.18f), cheekMat, true);
@@ -385,10 +384,12 @@ namespace LouvreVE.Editor
                 float t = i / 6.0f;
                 Vector3 a = Vector3.Lerp(leftBase, apex, t);
                 Vector3 b = Vector3.Lerp(rightBase, apex, t);
-                AddStrut(root, $"HorizRib_{i}", a, b, 0.07f, steelMat);
+                AddStrut(root, $"HorizRib_{i}", a, b, 0.065f, steelMat);
                 Vector3 basePt = Vector3.Lerp(leftBase, rightBase, t);
-                AddStrut(root, $"DiagRibA_{i}", basePt, b, 0.06f, steelMat);
-                AddStrut(root, $"DiagRibB_{i}", basePt, a, 0.06f, steelMat);
+                Vector3 diagR = Vector3.Lerp(rightBase, apex, 1f - t);
+                Vector3 diagL = Vector3.Lerp(leftBase, apex, t);
+                AddStrut(root, $"DiagRibA_{i}", basePt, diagR, 0.055f, steelMat);
+                AddStrut(root, $"DiagRibB_{i}", basePt, diagL, 0.055f, steelMat);
             }
 
             MarkStatic(root);
@@ -625,13 +626,19 @@ namespace LouvreVE.Editor
             {
                 new Vector3(48f, 1f, 6f), new Vector3(60f, 1f, 6f),
                 new Vector3(48f, 1f, 30f), new Vector3(60f, 1f, 30f),
-                new Vector3(48f, 1f, 12f), new Vector3(48f, 1f, 24f),
                 new Vector3(60f, 1f, 8f), new Vector3(60f, 1f, 28f),
                 new Vector3(76f, 1f, 8f), new Vector3(76f, 1f, 28f)
             };
             foreach (var c in interiorCorners)
             {
                 PlacePrefab(pillar, archRoot, c, 0f);
+            }
+
+            // Full-height 5 m corner pillars in Z2 Vestibule (Y: 0..5)
+            foreach (float pz in new[] { 12f, 24f })
+            {
+                var p = PlacePrefab(pillar, archRoot, new Vector3(48f, 0f, pz), 0f);
+                p.transform.localScale = new Vector3(1f, 1.25f, 1f);
             }
         }
 
@@ -724,7 +731,7 @@ namespace LouvreVE.Editor
                 {
                     var inst = PlacePrefab(framePrefab, artworksRoot, new Vector3(art.x, art.y, art.z), art.yaw);
                     inst.name = $"POI_{art.id}_{Sanitize(art.title)}";
-                    inst.transform.localScale = new Vector3(art.width, art.height, 1.0f);
+                    ResizePaintingFrame(inst, art.width, art.height);
 
                     string matKey = Path.GetFileNameWithoutExtension(art.textureFile);
                     var paintMat = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialsDir}/Mat_Painting_{matKey}.mat");
@@ -735,6 +742,47 @@ namespace LouvreVE.Editor
                     }
                 }
             }
+        }
+
+        private static void ResizePaintingFrame(GameObject frameRoot, float w, float h)
+        {
+            const float border = 0.11f;
+            var col = frameRoot.GetComponent<BoxCollider>();
+            if (col != null) col.size = new Vector3(w + border * 2f, h + border * 2f, 0.14f);
+
+            var backing = frameRoot.transform.Find("Backing");
+            if (backing != null) backing.localScale = new Vector3(w + border * 0.8f, h + border * 0.8f, 0.04f);
+
+            var top = frameRoot.transform.Find("FrameTop");
+            if (top != null)
+            {
+                top.localPosition = new Vector3(0f, h * 0.5f + border * 0.5f, 0.02f);
+                top.localScale = new Vector3(w + border * 2f, border, 0.09f);
+            }
+
+            var bottom = frameRoot.transform.Find("FrameBottom");
+            if (bottom != null)
+            {
+                bottom.localPosition = new Vector3(0f, -(h * 0.5f + border * 0.5f), 0.02f);
+                bottom.localScale = new Vector3(w + border * 2f, border, 0.09f);
+            }
+
+            var left = frameRoot.transform.Find("FrameLeft");
+            if (left != null)
+            {
+                left.localPosition = new Vector3(-(w * 0.5f + border * 0.5f), 0f, 0.02f);
+                left.localScale = new Vector3(border, h, 0.09f);
+            }
+
+            var right = frameRoot.transform.Find("FrameRight");
+            if (right != null)
+            {
+                right.localPosition = new Vector3(w * 0.5f + border * 0.5f, 0f, 0.02f);
+                right.localScale = new Vector3(border, h, 0.09f);
+            }
+
+            var canvas = frameRoot.transform.Find("Canvas");
+            if (canvas != null) canvas.localScale = new Vector3(w, h, 1f);
         }
 
         private static void BuildStylizedSculpture(GameObject pedestal, string kind, Material marbleMat, Material baseMat)
@@ -810,6 +858,7 @@ namespace LouvreVE.Editor
             foreach (var z in layout.zones)
             {
                 var go = new GameObject($"ZoneTrigger_{z.id}_{Sanitize(z.shortName)}");
+                go.layer = 2; // Ignore Raycast
                 go.transform.SetParent(root.transform, false);
                 float cx = (z.xMin + z.xMax) * 0.5f;
                 float cz = (z.zMin + z.zMax) * 0.5f;
