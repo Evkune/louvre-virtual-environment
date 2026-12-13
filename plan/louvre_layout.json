@@ -1,0 +1,290 @@
+{
+  "projectName": "Le Louvre - Virtual Environment",
+  "gridSize": 2.0,
+  "worldWidth": 76.0,
+  "worldDepth": 36.0,
+  "totalAreaSqm": 2048.0,
+  "spawn": {
+    "x": 18.0,
+    "y": 0.0,
+    "z": 4.0,
+    "yaw": 0.0
+  },
+  "zones": [
+    {
+      "id": "Z1",
+      "name": "Cour Napoleon - Parvis & Pyramide",
+      "shortName": "Cour Napoleon",
+      "type": "exterior",
+      "xMin": 0.0,
+      "xMax": 36.0,
+      "zMin": 0.0,
+      "zMax": 36.0,
+      "floorY": 0.0,
+      "ceilingY": 8.0,
+      "colorHex": "#E8DFC8"
+    },
+    {
+      "id": "Z2",
+      "name": "Vestibule - Pavillon Denon",
+      "shortName": "Vestibule Denon",
+      "type": "interior",
+      "xMin": 36.0,
+      "xMax": 48.0,
+      "zMin": 12.0,
+      "zMax": 24.0,
+      "floorY": 0.0,
+      "ceilingY": 5.0,
+      "colorHex": "#D9CEB8"
+    },
+    {
+      "id": "Z3",
+      "name": "Galerie des Sculptures (Galerie Daru)",
+      "shortName": "Galerie Daru",
+      "type": "interior",
+      "xMin": 48.0,
+      "xMax": 60.0,
+      "zMin": 6.0,
+      "zMax": 30.0,
+      "floorY": 1.0,
+      "ceilingY": 5.0,
+      "colorHex": "#E3D6C3"
+    },
+    {
+      "id": "Z4",
+      "name": "Salon des Peintures (Salle des Etats)",
+      "shortName": "Salle des Etats",
+      "type": "interior",
+      "xMin": 60.0,
+      "xMax": 76.0,
+      "zMin": 8.0,
+      "zMax": 28.0,
+      "floorY": 1.0,
+      "ceilingY": 5.0,
+      "colorHex": "#D6BFA6"
+    }
+  ],
+  "pyramid": {
+    "centerX": 18.0,
+    "centerZ": 18.0,
+    "baseSize": 12.0,
+    "height": 8.0
+  },
+  "basins": [
+    {
+      "name": "Bassin_Ouest",
+      "centerX": 7.0,
+      "centerZ": 18.0,
+      "width": 6.0,
+      "depth": 12.0
+    },
+    {
+      "name": "Bassin_Est",
+      "centerX": 29.0,
+      "centerZ": 18.0,
+      "width": 6.0,
+      "depth": 12.0
+    }
+  ],
+  "stairRamp": {
+    "xStart": 44.0,
+    "xEnd": 48.0,
+    "stairZMin": 16.0,
+    "stairZMax": 20.0,
+    "rampZMin": 14.0,
+    "rampZMax": 16.0,
+    "yStart": 0.0,
+    "yEnd": 1.0,
+    "steps": 5
+  },
+  "portals": [
+    {
+      "name": "Entrance_Denon",
+      "kind": "door_double",
+      "x": 36.0,
+      "y": 0.0,
+      "z": 18.0,
+      "width": 4.0,
+      "yaw": 90.0
+    },
+    {
+      "name": "Arch_Vestibule_Gallery",
+      "kind": "archway",
+      "x": 48.0,
+      "y": 1.0,
+      "z": 18.0,
+      "width": 4.0,
+      "yaw": 90.0
+    },
+    {
+      "name": "Passage_Ramp_Gallery",
+      "kind": "archway_narrow",
+      "x": 48.0,
+      "y": 1.0,
+      "z": 15.0,
+      "width": 2.0,
+      "yaw": 90.0
+    },
+    {
+      "name": "Arch_Gallery_Salon",
+      "kind": "archway",
+      "x": 60.0,
+      "y": 1.0,
+      "z": 18.0,
+      "width": 4.0,
+      "yaw": 90.0
+    }
+  ],
+  "columns": [
+    { "x": 50.0, "y": 1.0, "z": 10.0 },
+    { "x": 58.0, "y": 1.0, "z": 10.0 },
+    { "x": 50.0, "y": 1.0, "z": 14.0 },
+    { "x": 58.0, "y": 1.0, "z": 14.0 },
+    { "x": 50.0, "y": 1.0, "z": 22.0 },
+    { "x": 58.0, "y": 1.0, "z": 22.0 },
+    { "x": 50.0, "y": 1.0, "z": 26.0 },
+    { "x": 58.0, "y": 1.0, "z": 26.0 }
+  ],
+  "furniture": [
+    { "prefab": "PF_ReceptionDesk", "name": "Reception_Desk", "x": 40.0, "y": 0.0, "z": 14.0, "yaw": 0.0 },
+    { "prefab": "PF_Bench", "name": "Bench_Vestibule", "x": 40.0, "y": 0.0, "z": 22.0, "yaw": 0.0 },
+    { "prefab": "PF_Bench", "name": "Bench_Salon_South", "x": 68.0, "y": 1.0, "z": 15.0, "yaw": 0.0 },
+    { "prefab": "PF_Bench", "name": "Bench_Salon_North", "x": 68.0, "y": 1.0, "z": 21.0, "yaw": 0.0 }
+  ],
+  "teleports": [
+    { "key": 1, "label": "Cour Napoleon", "x": 18.0, "y": 0.0, "z": 6.0 },
+    { "key": 2, "label": "Vestibule Denon", "x": 38.0, "y": 0.0, "z": 18.0 },
+    { "key": 3, "label": "Galerie des Sculptures", "x": 50.0, "y": 1.0, "z": 18.0 },
+    { "key": 4, "label": "Salon des Peintures", "x": 62.0, "y": 1.0, "z": 18.0 }
+  ],
+  "artworks": [
+    {
+      "id": "P1",
+      "kind": "pyramid",
+      "zoneId": "Z1",
+      "title": "Pyramide du Louvre",
+      "artist": "I. M. Pei",
+      "year": "1989",
+      "description": "Designed by Chinese-American architect Ieoh Ming Pei for the Grand Louvre project, this glass and metal pyramid stands in the center of the Cour Napoleon and serves as the museum's main landmark.",
+      "x": 18.0,
+      "y": 0.0,
+      "z": 11.2,
+      "yaw": 180.0,
+      "width": 1.2,
+      "height": 1.2,
+      "textureFile": ""
+    },
+    {
+      "id": "P2",
+      "kind": "sculpture_winged",
+      "zoneId": "Z3",
+      "title": "Victoire de Samothrace",
+      "artist": "Unknown Hellenistic Sculptor",
+      "year": "c. 190 BC",
+      "description": "Carved in Parian marble and set atop a ship-prow pedestal, the Winged Victory of Samothrace represents the goddess Nike alighting on a naval vessel in celebration of a sea victory.",
+      "x": 54.0,
+      "y": 1.0,
+      "z": 18.0,
+      "yaw": -90.0,
+      "width": 1.6,
+      "height": 2.4,
+      "textureFile": ""
+    },
+    {
+      "id": "P3",
+      "kind": "sculpture_venus",
+      "zoneId": "Z3",
+      "title": "Venus de Milo",
+      "artist": "Alexandros of Antioch",
+      "year": "c. 130-100 BC",
+      "description": "Discovered on the Aegean island of Milos in 1820, this marble statue is widely believed to depict Aphrodite. Its balanced contrapposto posture made it an icon of classical sculpture.",
+      "x": 54.0,
+      "y": 1.0,
+      "z": 26.0,
+      "yaw": 180.0,
+      "width": 1.2,
+      "height": 2.1,
+      "textureFile": ""
+    },
+    {
+      "id": "P4",
+      "kind": "sculpture_slave",
+      "zoneId": "Z3",
+      "title": "L'Esclave mourant",
+      "artist": "Michelangelo Buonarroti",
+      "year": "1513-1515",
+      "description": "Originally sculpted for the tomb of Pope Julius II, the Dying Slave illustrates Michelangelo's mastery of human anatomy and expressive tension between struggle and stillness.",
+      "x": 54.0,
+      "y": 1.0,
+      "z": 10.0,
+      "yaw": 0.0,
+      "width": 1.2,
+      "height": 2.2,
+      "textureFile": ""
+    },
+    {
+      "id": "P5",
+      "kind": "painting",
+      "zoneId": "Z4",
+      "title": "La Joconde (Mona Lisa)",
+      "artist": "Leonardo da Vinci",
+      "year": "c. 1503-1519",
+      "description": "Painted in oil on a poplar wood panel, Leonardo's portrait of Lisa Gherardini is renowned for its sfumato technique, atmospheric landscape background, and enigmatic gaze.",
+      "x": 75.78,
+      "y": 2.6,
+      "z": 18.0,
+      "yaw": -90.0,
+      "width": 1.05,
+      "height": 1.55,
+      "textureFile": "mona_lisa.jpg"
+    },
+    {
+      "id": "P6",
+      "kind": "painting",
+      "zoneId": "Z4",
+      "title": "Les Noces de Cana",
+      "artist": "Paolo Veronese",
+      "year": "1563",
+      "description": "The largest canvas in the Louvre collection, Veronese's monumental Venetian Renaissance banquet blends biblical narrative with rich 16th-century architecture and musicians.",
+      "x": 68.0,
+      "y": 2.75,
+      "z": 27.78,
+      "yaw": 180.0,
+      "width": 3.6,
+      "height": 2.45,
+      "textureFile": "wedding_at_cana.jpg"
+    },
+    {
+      "id": "P7",
+      "kind": "painting",
+      "zoneId": "Z4",
+      "title": "Le Radeau de la Meduse",
+      "artist": "Theodore Gericault",
+      "year": "1818-1819",
+      "description": "A landmark of French Romanticism, Gericault's dramatic pyramidal composition depicts the aftermath of the 1816 shipwreck of the French naval frigate Meduse off West Africa.",
+      "x": 68.0,
+      "y": 2.75,
+      "z": 8.22,
+      "yaw": 0.0,
+      "width": 3.6,
+      "height": 2.45,
+      "textureFile": "raft_of_the_medusa.jpg"
+    },
+    {
+      "id": "P8",
+      "kind": "painting",
+      "zoneId": "Z4",
+      "title": "La Liberte guidant le peuple",
+      "artist": "Eugene Delacroix",
+      "year": "1830",
+      "description": "Commemorating the July Revolution of 1830 in Paris, Delacroix's allegorical figure of Liberty raises the tricolor flag over the barricades in a dynamic composition of light and motion.",
+      "x": 60.22,
+      "y": 2.65,
+      "z": 12.0,
+      "yaw": 90.0,
+      "width": 2.5,
+      "height": 2.0,
+      "textureFile": "liberty_leading_the_people.jpg"
+    }
+  ]
+}
