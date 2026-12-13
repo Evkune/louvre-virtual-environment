@@ -732,6 +732,8 @@ namespace LouvreVE.Editor
 
             foreach (var art in layout.artworks)
             {
+                GameObject poiObj = null;
+
                 if (art.kind == "pyramid")
                 {
                     var lectern = new GameObject($"POI_{art.id}_{Sanitize(art.title)}");
@@ -743,12 +745,18 @@ namespace LouvreVE.Editor
                     top.transform.localRotation = Quaternion.Euler(28f, 0f, 0f);
                     var badge = CreateCube("GoldRim", lectern, new Vector3(0f, 1.095f, 0.055f), new Vector3(0.68f, 0.02f, 0.42f), matGold, false);
                     badge.transform.localRotation = Quaternion.Euler(28f, 0f, 0f);
+
+                    var hitBox = lectern.AddComponent<BoxCollider>();
+                    hitBox.center = new Vector3(0f, 0.75f, 0f);
+                    hitBox.size = new Vector3(1.10f, 1.50f, 0.90f);
+                    poiObj = lectern;
                 }
                 else if (art.kind.StartsWith("sculpture_"))
                 {
                     var inst = PlacePrefab(pedestalPrefab, artworksRoot, new Vector3(art.x, art.y, art.z), art.yaw);
                     inst.name = $"POI_{art.id}_{Sanitize(art.title)}";
                     BuildStylizedSculpture(inst, art.kind, matMarble, matTrim);
+                    poiObj = inst;
                 }
                 else if (art.kind == "painting")
                 {
@@ -763,6 +771,17 @@ namespace LouvreVE.Editor
                     {
                         canvas.GetComponent<MeshRenderer>().sharedMaterial = paintMat;
                     }
+                    poiObj = inst;
+                }
+
+                if (poiObj != null)
+                {
+                    var comp = poiObj.AddComponent<InteractableArtwork>();
+                    comp.artworkId = art.id;
+                    comp.title = art.title;
+                    comp.artist = art.artist;
+                    comp.year = art.year;
+                    comp.description = art.description;
                 }
             }
         }
@@ -989,6 +1008,16 @@ namespace LouvreVE.Editor
             var teleport = player.AddComponent<TeleportController>();
             teleport.player = locomotion;
             teleport.anchors = teleportAnchors;
+
+            var audioSource = player.AddComponent<AudioSource>();
+            audioSource.playOnAwake = false;
+            audioSource.spatialBlend = 0f;
+
+            var raycaster = player.AddComponent<InteractionRaycaster>();
+            raycaster.viewCamera = cam;
+            raycaster.locomotion = locomotion;
+            raycaster.audioSource = audioSource;
+            raycaster.totalArtworks = layout.artworks.Length;
 
             return player;
         }
