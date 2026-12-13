@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -99,9 +100,9 @@ namespace LouvreVE.Editor
             BuildColumnsAndFurniture(layout, architectureRoot, furnitureRoot);
             BuildArtworks(layout, artworksRoot);
             BuildZoneTriggers(layout, triggersRoot);
-            BuildTeleportAnchors(layout, teleportsRoot);
+            var teleportAnchors = BuildTeleportAnchors(layout, teleportsRoot);
             BuildLighting(lightsRoot);
-            BuildDefaultCameraAndSpawn(layout);
+            BuildPlayer(layout, teleportAnchors);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             SetBuildSettingsScene(ScenePath);
@@ -454,7 +455,29 @@ namespace LouvreVE.Editor
             CreateCube("CounterTop", root, new Vector3(0f, 1.03f, 0f), new Vector3(3.76f, 0.08f, 1.04f), woodMat, false);
             CreateCube("FrontPanel", root, new Vector3(0f, 0.50f, 0.46f), new Vector3(3.20f, 0.72f, 0.04f), woodMat, false);
             CreateCube("SignPost", root, new Vector3(2.20f, 0.95f, 0f), new Vector3(0.12f, 1.90f, 0.12f), signMat, true);
-            CreateCube("SignBoard", root, new Vector3(2.20f, 1.65f, 0f), new Vector3(0.90f, 0.55f, 0.06f), signMat, false);
+            CreateCube("SignBoard", root, new Vector3(2.20f, 1.65f, 0f), new Vector3(1.10f, 0.55f, 0.06f), signMat, false);
+
+            var signLabel = new GameObject("SignLabel");
+            signLabel.transform.SetParent(root.transform, false);
+            signLabel.transform.localPosition = new Vector3(2.20f, 1.65f, 0.036f);
+            signLabel.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            var tmp = signLabel.AddComponent<TextMeshPro>();
+            tmp.text = "Aile Denon \u2192";
+            tmp.fontSize = 1.6f;
+            tmp.alignment = TextAlignmentOptions.Center;
+            tmp.color = new Color(0.95f, 0.92f, 0.84f);
+            tmp.rectTransform.sizeDelta = new Vector2(1.05f, 0.48f);
+
+            var signLabelBack = new GameObject("SignLabel_Back");
+            signLabelBack.transform.SetParent(root.transform, false);
+            signLabelBack.transform.localPosition = new Vector3(2.20f, 1.65f, -0.036f);
+            var tmpBack = signLabelBack.AddComponent<TextMeshPro>();
+            tmpBack.text = "Aile Denon \u2192";
+            tmpBack.fontSize = 1.6f;
+            tmpBack.alignment = TextAlignmentOptions.Center;
+            tmpBack.color = new Color(0.95f, 0.92f, 0.84f);
+            tmpBack.rectTransform.sizeDelta = new Vector2(1.05f, 0.48f);
+
             MarkStatic(root);
             SaveAsPrefab(root, name);
         }
@@ -582,11 +605,11 @@ namespace LouvreVE.Editor
             // Boundary X = 48 between Z2 (Z: 12..24) and Z3 (Z: 6..30)
             BuildInteriorRunZ(wallsRoot, interior, 6f, 12f, 48f, 90f, 1f);
             BuildInteriorRunZ(wallsRoot, interior, 24f, 30f, 48f, 90f, 1f);
-            // Solid Z2 side walls at X=48 for Z in [12..14] and [20..24] (full height 0..5 m)
-            BuildInteriorRunZ(wallsRoot, interior, 12f, 14f, 48f, 90f, 1f);
-            BuildInteriorRunZ(wallsRoot, interior, 20f, 24f, 48f, 90f, 1f);
-            CreateCube("Z2_EastLower_S", wallsRoot, new Vector3(48f, 0.5f, 13f), new Vector3(0.40f, 1.0f, 2.0f), matTrim, true);
-            CreateCube("Z2_EastLower_N", wallsRoot, new Vector3(48f, 0.5f, 22f), new Vector3(0.40f, 1.0f, 4.0f), matTrim, true);
+            // Solid Z2 side walls at X=48 for Z in [12..14] and [20..24] seated flush at Y = 0..5 m
+            BuildInteriorRunZ(wallsRoot, interior, 12f, 14f, 48f, 90f, 0f);
+            BuildInteriorRunZ(wallsRoot, interior, 20f, 24f, 48f, 90f, 0f);
+            CreateCube("Z2_EastFrieze_S", wallsRoot, new Vector3(48f, 4.5f, 13f), new Vector3(0.30f, 1.0f, 2.0f), matMuseum, true);
+            CreateCube("Z2_EastFrieze_N", wallsRoot, new Vector3(48f, 4.5f, 22f), new Vector3(0.30f, 1.0f, 4.0f), matMuseum, true);
             CreateCube("Z2_EastRiser_Bridge", wallsRoot, new Vector3(48f, 0.5f, 17f), new Vector3(0.36f, 1.0f, 6.0f), matTrim, false);
 
             // Portals at X = 48 (top of stairs and top of ramp, at Y = 1.0)
@@ -871,14 +894,25 @@ namespace LouvreVE.Editor
             }
         }
 
-        private static void BuildTeleportAnchors(LayoutData layout, GameObject root)
+        private static TeleportController.TeleportAnchor[] BuildTeleportAnchors(LayoutData layout, GameObject root)
         {
-            foreach (var tp in layout.teleports)
+            var result = new TeleportController.TeleportAnchor[layout.teleports.Length];
+            for (int i = 0; i < layout.teleports.Length; i++)
             {
+                var tp = layout.teleports[i];
                 var go = new GameObject($"Teleport_{tp.key}_{Sanitize(tp.label)}");
                 go.transform.SetParent(root.transform, false);
                 go.transform.position = new Vector3(tp.x, tp.y, tp.z);
+
+                string fullZoneName = tp.label;
+                if (i < layout.zones.Length) fullZoneName = layout.zones[i].name;
+                result[i] = new TeleportController.TeleportAnchor
+                {
+                    zoneName = fullZoneName,
+                    target = go.transform
+                };
             }
+            return result;
         }
 
         private static void ConfigureEnvironmentLighting()
@@ -923,21 +957,40 @@ namespace LouvreVE.Editor
             l.shadows = LightShadows.None;
         }
 
-        private static void BuildDefaultCameraAndSpawn(LayoutData layout)
+        private static GameObject BuildPlayer(LayoutData layout, TeleportController.TeleportAnchor[] teleportAnchors)
         {
-            var spawn = new GameObject("PlayerSpawn");
-            spawn.transform.position = new Vector3(layout.spawn.x, layout.spawn.y, layout.spawn.z);
-            spawn.transform.rotation = Quaternion.Euler(0f, layout.spawn.yaw, 0f);
+            var player = new GameObject("Player");
+            player.tag = "Player";
+            player.transform.position = new Vector3(layout.spawn.x, layout.spawn.y + 0.05f, layout.spawn.z);
+            player.transform.rotation = Quaternion.Euler(0f, layout.spawn.yaw, 0f);
+
+            var cc = player.AddComponent<CharacterController>();
+            cc.height = 1.80f;
+            cc.radius = 0.35f;
+            cc.center = new Vector3(0f, 0.90f, 0f);
+            cc.stepOffset = 0.40f;
+            cc.slopeLimit = 45f;
+            cc.skinWidth = 0.05f;
 
             var camGo = new GameObject("Main Camera");
             camGo.tag = "MainCamera";
-            camGo.transform.position = new Vector3(layout.spawn.x, 1.7f, layout.spawn.z);
-            camGo.transform.rotation = Quaternion.Euler(6f, 0f, 0f);
+            camGo.transform.SetParent(player.transform, false);
+            camGo.transform.localPosition = new Vector3(0f, 1.65f, 0f);
+            camGo.transform.localRotation = Quaternion.identity;
             var cam = camGo.AddComponent<Camera>();
             cam.fieldOfView = 62f;
             cam.nearClipPlane = 0.1f;
             cam.farClipPlane = 180f;
             camGo.AddComponent<AudioListener>();
+
+            var locomotion = player.AddComponent<PlayerLocomotion>();
+            locomotion.cameraPivot = camGo.transform;
+
+            var teleport = player.AddComponent<TeleportController>();
+            teleport.player = locomotion;
+            teleport.anchors = teleportAnchors;
+
+            return player;
         }
 
         private static void BuildFacadeRunX(GameObject parent, GameObject solid, GameObject win, float x0, float x1, float z, float yaw, bool twoTiers)
