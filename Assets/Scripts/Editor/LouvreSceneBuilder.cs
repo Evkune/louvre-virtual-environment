@@ -4,8 +4,11 @@ using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 namespace LouvreVE.Editor
 {
@@ -99,10 +102,15 @@ namespace LouvreVE.Editor
             BuildStairAndRamp(layout, architectureRoot);
             BuildColumnsAndFurniture(layout, architectureRoot, furnitureRoot);
             BuildArtworks(layout, artworksRoot);
-            BuildZoneTriggers(layout, triggersRoot);
+            var zoneTriggers = BuildZoneTriggers(layout, triggersRoot);
             var teleportAnchors = BuildTeleportAnchors(layout, teleportsRoot);
             BuildLighting(lightsRoot);
-            BuildPlayer(layout, teleportAnchors);
+            var player = BuildPlayer(layout, teleportAnchors);
+            var hud = BuildHUD(layout, player);
+            foreach (var zt in zoneTriggers)
+            {
+                zt.hud = hud;
+            }
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             SetBuildSettingsScene(ScenePath);
@@ -454,29 +462,29 @@ namespace LouvreVE.Editor
             CreateCube("Base", root, new Vector3(0f, 0.50f, 0f), new Vector3(3.60f, 1.00f, 0.90f), stoneMat, true);
             CreateCube("CounterTop", root, new Vector3(0f, 1.03f, 0f), new Vector3(3.76f, 0.08f, 1.04f), woodMat, false);
             CreateCube("FrontPanel", root, new Vector3(0f, 0.50f, 0.46f), new Vector3(3.20f, 0.72f, 0.04f), woodMat, false);
-            CreateCube("SignPost", root, new Vector3(2.20f, 0.95f, 0f), new Vector3(0.12f, 1.90f, 0.12f), signMat, true);
-            CreateCube("SignBoard", root, new Vector3(2.20f, 1.65f, 0f), new Vector3(1.10f, 0.55f, 0.06f), signMat, false);
+            CreateCube("SignPost", root, new Vector3(2.20f, 0.70f, 0f), new Vector3(0.12f, 1.40f, 0.12f), signMat, true);
+            CreateCube("SignBoard", root, new Vector3(2.20f, 1.65f, 0f), new Vector3(1.18f, 0.52f, 0.08f), signMat, false);
 
             var signLabel = new GameObject("SignLabel");
             signLabel.transform.SetParent(root.transform, false);
-            signLabel.transform.localPosition = new Vector3(2.20f, 1.65f, 0.036f);
+            signLabel.transform.localPosition = new Vector3(2.20f, 1.65f, 0.046f);
             signLabel.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
             var tmp = signLabel.AddComponent<TextMeshPro>();
-            tmp.text = "Aile Denon \u2192";
+            tmp.text = "Aile Denon ->";
             tmp.fontSize = 1.6f;
             tmp.alignment = TextAlignmentOptions.Center;
             tmp.color = new Color(0.95f, 0.92f, 0.84f);
-            tmp.rectTransform.sizeDelta = new Vector2(1.05f, 0.48f);
+            tmp.rectTransform.sizeDelta = new Vector2(1.10f, 0.44f);
 
             var signLabelBack = new GameObject("SignLabel_Back");
             signLabelBack.transform.SetParent(root.transform, false);
-            signLabelBack.transform.localPosition = new Vector3(2.20f, 1.65f, -0.036f);
+            signLabelBack.transform.localPosition = new Vector3(2.20f, 1.65f, -0.046f);
             var tmpBack = signLabelBack.AddComponent<TextMeshPro>();
-            tmpBack.text = "Aile Denon \u2192";
+            tmpBack.text = "Aile Denon ->";
             tmpBack.fontSize = 1.6f;
             tmpBack.alignment = TextAlignmentOptions.Center;
             tmpBack.color = new Color(0.95f, 0.92f, 0.84f);
-            tmpBack.rectTransform.sizeDelta = new Vector2(1.05f, 0.48f);
+            tmpBack.rectTransform.sizeDelta = new Vector2(1.10f, 0.44f);
 
             MarkStatic(root);
             SaveAsPrefab(root, name);
@@ -895,10 +903,12 @@ namespace LouvreVE.Editor
             }
         }
 
-        private static void BuildZoneTriggers(LayoutData layout, GameObject root)
+        private static ZoneTrigger[] BuildZoneTriggers(LayoutData layout, GameObject root)
         {
-            foreach (var z in layout.zones)
+            var result = new ZoneTrigger[layout.zones.Length];
+            for (int i = 0; i < layout.zones.Length; i++)
             {
+                var z = layout.zones[i];
                 var go = new GameObject($"ZoneTrigger_{z.id}_{Sanitize(z.shortName)}");
                 go.layer = 2; // Ignore Raycast
                 go.transform.SetParent(root.transform, false);
@@ -910,7 +920,12 @@ namespace LouvreVE.Editor
                 var col = go.AddComponent<BoxCollider>();
                 col.isTrigger = true;
                 col.size = new Vector3(z.xMax - z.xMin - 0.6f, z.ceilingY - z.floorY, z.zMax - z.zMin - 0.6f);
+
+                var trigger = go.AddComponent<ZoneTrigger>();
+                trigger.zoneName = z.name;
+                result[i] = trigger;
             }
+            return result;
         }
 
         private static TeleportController.TeleportAnchor[] BuildTeleportAnchors(LayoutData layout, GameObject root)
@@ -1020,6 +1035,236 @@ namespace LouvreVE.Editor
             raycaster.totalArtworks = layout.artworks.Length;
 
             return player;
+        }
+
+        private static HUDController BuildHUD(LayoutData layout, GameObject player)
+        {
+            var eventSystem = new GameObject("EventSystem");
+            eventSystem.AddComponent<EventSystem>();
+            eventSystem.AddComponent<InputSystemUIInputModule>();
+
+            var canvasGo = new GameObject("HUD_Canvas");
+            var canvas = canvasGo.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 10;
+
+            var scaler = canvasGo.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+            scaler.matchWidthOrHeight = 0.5f;
+
+            canvasGo.AddComponent<GraphicRaycaster>();
+
+            Color cardBg = new Color(0.08f, 0.10f, 0.13f, 0.80f);
+            Color goldAccent = new Color(0.86f, 0.72f, 0.36f, 1f);
+            Color creamText = new Color(0.96f, 0.94f, 0.89f, 1f);
+            Color mutedText = new Color(0.76f, 0.78f, 0.82f, 1f);
+
+            // Top-left: Zone & Inspection counter ("Where am I?")
+            var zoneCard = CreateUIPanel("ZoneCard", canvasGo.transform,
+                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f),
+                new Vector2(28f, -24f), new Vector2(460f, 84f), cardBg);
+            CreateUIPanel("ZoneAccent", zoneCard.transform,
+                new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0f, 0.5f),
+                Vector2.zero, new Vector2(5f, 0f), goldAccent);
+
+            var zoneLabel = CreateTMPText("ZoneLabel", zoneCard.transform,
+                layout.zones[0].name, 22, FontStyles.Bold, creamText, TextAlignmentOptions.Left,
+                new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(8f, -10f), new Vector2(-28f, 34f));
+
+            var counterLabel = CreateTMPText("CounterLabel", zoneCard.transform,
+                $"0 / {layout.artworks.Length} inspected", 17, FontStyles.Normal, mutedText, TextAlignmentOptions.Left,
+                new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f),
+                new Vector2(8f, 10f), new Vector2(-28f, 28f));
+
+            // Top-right: 2D Minimap ("Where am I?")
+            var mapCard = CreateUIPanel("MinimapCard", canvasGo.transform,
+                new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f),
+                new Vector2(-28f, -24f), new Vector2(288f, 166f), cardBg);
+
+            CreateTMPText("MapHeader", mapCard.transform,
+                "PLAN DU LOUVRE", 13, FontStyles.Bold, mutedText, TextAlignmentOptions.Left,
+                new Vector2(0f, 1f), new Vector2(0.7f, 1f), new Vector2(0f, 1f),
+                new Vector2(12f, -6f), new Vector2(0f, 22f));
+
+            CreateTMPText("CompassN", mapCard.transform,
+                "N", 14, FontStyles.Bold, goldAccent, TextAlignmentOptions.Right,
+                new Vector2(0.7f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f),
+                new Vector2(-12f, -6f), new Vector2(0f, 22f));
+
+            var mapImgObj = new GameObject("MinimapImage");
+            mapImgObj.transform.SetParent(mapCard.transform, false);
+            var mapRect = mapImgObj.AddComponent<RectTransform>();
+            mapRect.anchorMin = new Vector2(0.5f, 0f);
+            mapRect.anchorMax = new Vector2(0.5f, 0f);
+            mapRect.pivot = new Vector2(0.5f, 0f);
+            mapRect.anchoredPosition = new Vector2(0f, 10f);
+            mapRect.sizeDelta = new Vector2(264f, 126f);
+            var mapRaw = mapImgObj.AddComponent<RawImage>();
+            mapRaw.texture = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Textures/minimap_louvre.png");
+
+            var arrowObj = new GameObject("PlayerArrow");
+            arrowObj.transform.SetParent(mapRect, false);
+            var arrowRect = arrowObj.AddComponent<RectTransform>();
+            arrowRect.anchorMin = Vector2.zero;
+            arrowRect.anchorMax = Vector2.zero;
+            arrowRect.pivot = new Vector2(0.5f, 0.5f);
+            arrowRect.sizeDelta = new Vector2(18f, 18f);
+            var arrowRaw = arrowObj.AddComponent<RawImage>();
+            arrowRaw.texture = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Textures/minimap_arrow.png");
+
+            var minimap = mapCard.AddComponent<MinimapController>();
+            minimap.player = player.transform;
+            minimap.mapRect = mapRect;
+            minimap.playerIcon = arrowRect;
+            minimap.worldWidth = layout.worldWidth;
+            minimap.worldDepth = layout.worldDepth;
+
+            // Center: Crosshair + Context Prompt ("What can I do?")
+            var crosshairObj = new GameObject("Crosshair");
+            crosshairObj.transform.SetParent(canvasGo.transform, false);
+            var crosshairRect = crosshairObj.AddComponent<RectTransform>();
+            crosshairRect.anchorMin = new Vector2(0.5f, 0.5f);
+            crosshairRect.anchorMax = new Vector2(0.5f, 0.5f);
+            crosshairRect.pivot = new Vector2(0.5f, 0.5f);
+            crosshairRect.anchoredPosition = Vector2.zero;
+            crosshairRect.sizeDelta = new Vector2(8f, 8f);
+            var crosshairImg = crosshairObj.AddComponent<Image>();
+            crosshairImg.color = new Color(1f, 1f, 1f, 0.85f);
+            crosshairImg.raycastTarget = false;
+
+            var promptPanel = CreateUIPanel("PromptPanel", canvasGo.transform,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 1f),
+                new Vector2(0f, -26f), new Vector2(460f, 44f), cardBg);
+            var promptLabel = CreateTMPText("PromptLabel", promptPanel.transform,
+                "[E] Inspect", 20, FontStyles.Bold, goldAccent, TextAlignmentOptions.Center,
+                Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(-20f, 0f));
+
+            // Bottom-left: Controls help bar (toggleable with H)
+            var controlsPanel = CreateUIPanel("ControlsPanel", canvasGo.transform,
+                new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(0f, 0f),
+                new Vector2(28f, 22f), new Vector2(820f, 44f), cardBg);
+            CreateTMPText("ControlsLabel", controlsPanel.transform,
+                "WASD / Arrows: Move  |  Shift: Fast  |  Mouse: Look  |  E: Inspect  |  1-4: Teleport  |  H: Help",
+                17, FontStyles.Normal, creamText, TextAlignmentOptions.Left,
+                Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), new Vector2(6f, 0f), new Vector2(-24f, 0f));
+
+            // Bottom-center: Pointer-lock hint when cursor is unlocked
+            var cursorHintPanel = CreateUIPanel("CursorHintPanel", canvasGo.transform,
+                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
+                new Vector2(0f, 76f), new Vector2(490f, 40f), new Color(0.08f, 0.10f, 0.13f, 0.78f));
+            CreateTMPText("CursorHintLabel", cursorHintPanel.transform,
+                "Click view to control camera  |  Esc to release cursor",
+                17, FontStyles.Normal, mutedText, TextAlignmentOptions.Center,
+                Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(-16f, 0f));
+
+            // Center Modal: Inspection Panel
+            var inspectPanel = CreateUIPanel("InspectionPanel", canvasGo.transform,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                Vector2.zero, new Vector2(680f, 340f), new Color(0.06f, 0.08f, 0.11f, 0.97f));
+            CreateUIPanel("InspectTopBar", inspectPanel.transform,
+                new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f),
+                Vector2.zero, new Vector2(0f, 5f), goldAccent);
+
+            var inspectTitle = CreateTMPText("InspectTitle", inspectPanel.transform,
+                "Artwork Title", 30, FontStyles.Bold, creamText, TextAlignmentOptions.Left,
+                new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0f, -26f), new Vector2(-60f, 44f));
+
+            var inspectMeta = CreateTMPText("InspectMeta", inspectPanel.transform,
+                "Artist · Year", 19, FontStyles.Italic, goldAccent, TextAlignmentOptions.Left,
+                new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0f, -74f), new Vector2(-60f, 30f));
+
+            var inspectDesc = CreateTMPText("InspectDescription", inspectPanel.transform,
+                "Description", 20, FontStyles.Normal, creamText, TextAlignmentOptions.TopLeft,
+                new Vector2(0f, 0f), new Vector2(1f, 1f), new Vector2(0.5f, 0.5f),
+                new Vector2(0f, -18f), new Vector2(-60f, -190f));
+            inspectDesc.textWrappingMode = TextWrappingModes.Normal;
+
+            var closeBtnObj = CreateUIPanel("CloseButton", inspectPanel.transform,
+                new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(1f, 0f),
+                new Vector2(-30f, 24f), new Vector2(180f, 44f), goldAccent);
+            var closeBtn = closeBtnObj.AddComponent<Button>();
+            CreateTMPText("CloseBtnLabel", closeBtnObj.transform,
+                "Close [E / Esc]", 17, FontStyles.Bold, new Color(0.08f, 0.09f, 0.11f, 1f), TextAlignmentOptions.Center,
+                Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+
+            // Full-screen Fade Overlay for teleportation
+            var fadeObj = CreateUIPanel("FadeOverlay", canvasGo.transform,
+                Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f),
+                Vector2.zero, Vector2.zero, Color.black);
+            fadeObj.GetComponent<Image>().raycastTarget = false;
+            var fadeGroup = fadeObj.AddComponent<CanvasGroup>();
+            fadeGroup.alpha = 0f;
+            fadeGroup.interactable = false;
+            fadeGroup.blocksRaycasts = false;
+
+            var locomotion = player.GetComponent<PlayerLocomotion>();
+            var raycaster = player.GetComponent<InteractionRaycaster>();
+            var teleport = player.GetComponent<TeleportController>();
+            teleport.fadeOverlay = fadeGroup;
+
+            var hud = canvasGo.AddComponent<HUDController>();
+            hud.locomotion = locomotion;
+            hud.raycaster = raycaster;
+            hud.teleportController = teleport;
+            hud.zoneLabel = zoneLabel;
+            hud.crosshairRect = crosshairRect;
+            hud.crosshairImage = crosshairImg;
+            hud.promptPanel = promptPanel;
+            hud.promptLabel = promptLabel;
+            hud.counterLabel = counterLabel;
+            hud.controlsPanel = controlsPanel;
+            hud.cursorHintPanel = cursorHintPanel;
+            hud.inspectionPanel = inspectPanel;
+            hud.inspectTitleLabel = inspectTitle;
+            hud.inspectMetaLabel = inspectMeta;
+            hud.inspectDescriptionLabel = inspectDesc;
+            hud.closeButton = closeBtn;
+
+            return hud;
+        }
+
+        private static GameObject CreateUIPanel(string name, Transform parent,
+            Vector2 anchorMin, Vector2 anchorMax, Vector2 pivot, Vector2 anchoredPos, Vector2 sizeDelta, Color color)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var rt = go.AddComponent<RectTransform>();
+            rt.anchorMin = anchorMin;
+            rt.anchorMax = anchorMax;
+            rt.pivot = pivot;
+            rt.anchoredPosition = anchoredPos;
+            rt.sizeDelta = sizeDelta;
+            var img = go.AddComponent<Image>();
+            img.color = color;
+            return go;
+        }
+
+        private static TMP_Text CreateTMPText(string name, Transform parent, string text, float fontSize,
+            FontStyles style, Color color, TextAlignmentOptions alignment,
+            Vector2 anchorMin, Vector2 anchorMax, Vector2 pivot, Vector2 anchoredPos, Vector2 sizeDelta)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var rt = go.AddComponent<RectTransform>();
+            rt.anchorMin = anchorMin;
+            rt.anchorMax = anchorMax;
+            rt.pivot = pivot;
+            rt.anchoredPosition = anchoredPos;
+            rt.sizeDelta = sizeDelta;
+
+            var tmp = go.AddComponent<TextMeshProUGUI>();
+            tmp.text = text;
+            tmp.fontSize = fontSize;
+            tmp.fontStyle = style;
+            tmp.color = color;
+            tmp.alignment = alignment;
+            tmp.raycastTarget = false;
+            return tmp;
         }
 
         private static void BuildFacadeRunX(GameObject parent, GameObject solid, GameObject win, float x0, float x1, float z, float yaw, bool twoTiers)
