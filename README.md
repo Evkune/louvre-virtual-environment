@@ -97,5 +97,5 @@ All architectural layout decisions, visual verification in Unity 6, WebGL testin
 
 ## Deliverable Links
 
-- **Playable WebGL Build (GitHub Pages):** `https://<GITHUB_USERNAME>.github.io/<REPO_NAME>/`
-- **Source Code Repository (GitHub):** `https://github.com/<GITHUB_USERNAME>/<REPO_NAME>`
+- **Playable WebGL Build (GitHub Pages):** https://evkune.github.io/louvre-virtual-environment/
+- **Source Code Repository (GitHub):** https://github.com/Evkune/louvre-virtual-environment
