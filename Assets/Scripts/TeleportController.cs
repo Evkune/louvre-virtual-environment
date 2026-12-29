@@ -3,20 +3,28 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+/// <summary>Teleports the player to fixed points of interest (keys 1 to 4) behind a short fade.</summary>
 public class TeleportController : MonoBehaviour
 {
     [Serializable]
     public struct TeleportAnchor
     {
+        [Tooltip("Zone name shown on the HUD after arriving.")]
         public string zoneName;
+        [Tooltip("Where the player lands. Only the position is used, the heading is kept.")]
         public Transform target;
     }
 
+    [Tooltip("Player moved by the teleportation.")]
     public PlayerLocomotion player;
+    [Tooltip("Full-screen overlay used for the fade. Without it, the teleport is not masked.")]
     public CanvasGroup fadeOverlay;
+    [Tooltip("Total fade time in seconds, split equally between fade-out and fade-in (at least 0.05 s each).")]
     public float fadeDuration = 0.25f;
+    [Tooltip("Destinations in key order: element 0 is key 1, element 3 is key 4.")]
     public TeleportAnchor[] anchors;
 
+    /// <summary>Raised with the zone name while the screen is covered.</summary>
     public event Action<string> OnTeleported;
 
     private bool isTeleporting;
@@ -39,6 +47,7 @@ public class TeleportController : MonoBehaviour
         else if (Keyboard.current.digit4Key.wasPressedThisFrame) TryTeleport(3);
     }
 
+    /// <summary>Starts a teleport, or does nothing if one is running or the anchor is invalid.</summary>
     public void TryTeleport(int index)
     {
         if (isTeleporting || anchors == null || index < 0 || index >= anchors.Length)
@@ -68,6 +77,7 @@ public class TeleportController : MonoBehaviour
         isTeleporting = false;
     }
 
+    /// <summary>Uses unscaled time, so the fade does not depend on Time.timeScale.</summary>
     private IEnumerator FadeTo(float targetAlpha, float duration)
     {
         if (fadeOverlay == null)

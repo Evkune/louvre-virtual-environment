@@ -2,13 +2,19 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
+/// <summary>First-person walking and mouse look, with cursor locking and a lock used while a panel is open.</summary>
 [RequireComponent(typeof(CharacterController))]
 public class PlayerLocomotion : MonoBehaviour
 {
+    [Tooltip("Transform pitched up and down by the mouse. Falls back to the main camera if empty.")]
     public Transform cameraPivot;
+    [Tooltip("Walking speed in meters per second.")]
     public float walkSpeed = 4.5f;
+    [Tooltip("Speed in meters per second while the Sprint action (Left Shift) is held.")]
     public float sprintSpeed = 7.2f;
+    [Tooltip("Degrees of camera rotation per unit of mouse movement.")]
     public float mouseSensitivity = 0.14f;
+    [Tooltip("Vertical acceleration in m/s^2. Must be negative to pull the player down.")]
     public float gravity = -18f;
 
     private CharacterController controller;
@@ -58,6 +64,7 @@ public class PlayerLocomotion : MonoBehaviour
         HandleMovement();
     }
 
+    /// <summary>Locks the cursor on a left click outside the UI and releases it on Escape.</summary>
     private void HandlePointerLock()
     {
         if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame && IsCursorLocked)
@@ -81,6 +88,7 @@ public class PlayerLocomotion : MonoBehaviour
         }
     }
 
+    /// <summary>Yaw rotates the whole player, pitch only the camera (clamped to 75 degrees).</summary>
     private void HandleLook()
     {
         if (!IsCursorLocked || lookAction == null || cameraPivot == null)
@@ -95,6 +103,7 @@ public class PlayerLocomotion : MonoBehaviour
         cameraPivot.localRotation = Quaternion.Euler(pitch, 0f, 0f);
     }
 
+    /// <summary>Moves relative to the view direction. Diagonals are normalized so they are not faster.</summary>
     private void HandleMovement()
     {
         Vector2 input = moveAction != null ? moveAction.ReadValue<Vector2>() : Vector2.zero;
@@ -117,6 +126,7 @@ public class PlayerLocomotion : MonoBehaviour
         controller.Move(velocity * Time.deltaTime);
     }
 
+    /// <summary>Freezes walking and looking. Locking also frees the cursor so the panel can be clicked.</summary>
     public void SetMovementLocked(bool locked)
     {
         movementLocked = locked;
@@ -138,6 +148,7 @@ public class PlayerLocomotion : MonoBehaviour
         Cursor.visible = true;
     }
 
+    /// <summary>Moves the player without changing the heading. The CharacterController is disabled meanwhile, otherwise it would override the new position.</summary>
     public void TeleportTo(Vector3 targetPosition)
     {
         controller.enabled = false;
