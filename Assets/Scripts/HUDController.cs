@@ -3,30 +3,47 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
+/// <summary>Updates the HUD from interaction and teleport events: where am I, and what can I do.</summary>
 public class HUDController : MonoBehaviour
 {
     [Header("References")]
+    [Tooltip("Used to know whether the cursor is locked.")]
     public PlayerLocomotion locomotion;
+    [Tooltip("Source of the hover, inspection and counter events.")]
     public InteractionRaycaster raycaster;
+    [Tooltip("Source of the zone name after a teleport.")]
     public TeleportController teleportController;
 
     [Header("Where Am I")]
+    [Tooltip("Name of the current zone (top left).")]
     public TMP_Text zoneLabel;
 
     [Header("What Can I Do")]
+    [Tooltip("Reticle, enlarged when an artwork is targeted.")]
     public RectTransform crosshairRect;
+    [Tooltip("Reticle image, turned gold when an artwork is targeted.")]
     public Image crosshairImage;
+    [Tooltip("Panel shown under the reticle when an artwork can be inspected.")]
     public GameObject promptPanel;
+    [Tooltip("Text of the prompt: key, verb and artwork title.")]
     public TMP_Text promptLabel;
+    [Tooltip("Number of artworks inspected so far.")]
     public TMP_Text counterLabel;
+    [Tooltip("Controls bar, toggled with H.")]
     public GameObject controlsPanel;
+    [Tooltip("Reminder shown while the cursor is not locked.")]
     public GameObject cursorHintPanel;
 
     [Header("Inspection Panel")]
+    [Tooltip("Card with the details of the inspected artwork.")]
     public GameObject inspectionPanel;
+    [Tooltip("Artwork title.")]
     public TMP_Text inspectTitleLabel;
+    [Tooltip("Artist and year.")]
     public TMP_Text inspectMetaLabel;
+    [Tooltip("Short description of the artwork.")]
     public TMP_Text inspectDescriptionLabel;
+    [Tooltip("Button that closes the card, same as E or Escape.")]
     public Button closeButton;
 
     private static readonly Color CrosshairIdle = new Color(1f, 1f, 1f, 0.85f);
@@ -100,6 +117,7 @@ public class HUDController : MonoBehaviour
         }
     }
 
+    /// <summary>Called by the zone triggers and after a teleport. Empty names are ignored.</summary>
     public void SetCurrentZone(string zoneName)
     {
         if (zoneLabel != null && !string.IsNullOrEmpty(zoneName))
@@ -144,6 +162,7 @@ public class HUDController : MonoBehaviour
         UpdateCrosshair(false);
     }
 
+    /// <summary>Updates the counter, which turns green once every artwork has been inspected.</summary>
     private void HandleCountChanged(int count, int total)
     {
         if (counterLabel == null) return;
@@ -162,6 +181,7 @@ public class HUDController : MonoBehaviour
         }
     }
 
+    /// <summary>Small white dot at rest, larger and gold when an artwork is targeted.</summary>
     private void UpdateCrosshair(bool active)
     {
         if (crosshairRect != null)

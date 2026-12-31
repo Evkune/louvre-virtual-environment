@@ -2,12 +2,18 @@ using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+/// <summary>Implements the Inspect verb: finds the artwork in front of the camera, then opens and closes its panel.</summary>
 public class InteractionRaycaster : MonoBehaviour
 {
+    [Tooltip("Camera the ray is cast from. Falls back to the main camera if empty.")]
     public Camera viewCamera;
+    [Tooltip("Player frozen while a panel is open.")]
     public PlayerLocomotion locomotion;
+    [Tooltip("Source that plays the inspection chime.")]
     public AudioSource audioSource;
+    [Tooltip("Maximum distance in meters at which an artwork can be inspected.")]
     public float maxDistance = 4.5f;
+    [Tooltip("Total shown by the counter. Replaced at start by the number of artworks found in the scene.")]
     public int totalArtworks = 8;
 
     public event Action<InteractableArtwork> OnHoverChanged;
@@ -20,6 +26,7 @@ public class InteractionRaycaster : MonoBehaviour
     public bool IsInspecting => activeArtwork != null;
     public int InspectedCount => inspectedCount;
 
+    // Every layer except layer 2, the built-in "Ignore Raycast" layer.
     private const int IgnoreRaycastMask = ~(1 << 2);
 
     private InteractableArtwork hoveredArtwork;
@@ -75,6 +82,7 @@ public class InteractionRaycaster : MonoBehaviour
         }
     }
 
+    /// <summary>Updates the highlight and raises OnHoverChanged only when the target changes.</summary>
     private void UpdateHoverTarget()
     {
         InteractableArtwork hitArtwork = null;
@@ -108,6 +116,7 @@ public class InteractionRaycaster : MonoBehaviour
         OnHoverChanged?.Invoke(hoveredArtwork);
     }
 
+    /// <summary>Opens the panel and freezes the player. Each artwork is counted only the first time.</summary>
     public void OpenInspection(InteractableArtwork artwork)
     {
         if (artwork == null) return;
@@ -139,6 +148,7 @@ public class InteractionRaycaster : MonoBehaviour
         OnInspectOpened?.Invoke(artwork);
     }
 
+    /// <summary>Closes the panel and lets the player move again.</summary>
     public void CloseInspection()
     {
         if (activeArtwork == null) return;
@@ -152,6 +162,7 @@ public class InteractionRaycaster : MonoBehaviour
         OnInspectClosed?.Invoke();
     }
 
+    /// <summary>Generates the chime in code (two decaying sine waves), so no audio file is needed.</summary>
     private static AudioClip CreateSoftChimeClip()
     {
         int sampleRate = 22050;
