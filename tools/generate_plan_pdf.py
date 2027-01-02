@@ -257,6 +257,7 @@ def build_html(layout, webgl_url, repo_url):
 <head>
 <meta charset="utf-8">
 <title>Le Louvre - Interactive Virtual Environment Deliverable</title>
+<meta name="author" content="Evan Gendrot, Amaury Dubuc--Tabouy">
 <style>
   @page {{ size: A4; margin: 14mm 15mm; }}
   body {{ font-family: "Liberation Sans", Arial, Helvetica, sans-serif; color: #1f2937; font-size: 10.2pt; line-height: 1.42; margin: 0; }}
@@ -286,7 +287,7 @@ def build_html(layout, webgl_url, repo_url):
   <h1>Le Louvre — Interactive Virtual Environment</h1>
   <div class="subtitle">Programming of User Interfaces (UPM — ETSIINF) &middot; Unity 6.3 LTS (URP Forward / WebGL)</div>
   <div class="meta-bar">
-    <div><strong>Authors:</strong> Evan Gendrot &amp; Amaury Dubuc-Tabouy (@AmauryDubuc)</div>
+    <div><strong>Authors:</strong> Evan Gendrot &amp; Amaury Dubuc--Tabouy (@AmauryDubuc)</div>
     <div><strong>Scale:</strong> 1 Unity unit = 1 m &middot; Grid: 2 &times; 2 m &middot; Area: 2,048 m&sup2;</div>
   </div>
 
@@ -296,8 +297,13 @@ def build_html(layout, webgl_url, repo_url):
     <span><i class="dot" style="background:#15803d;"></i> Player Spawn</span>
     <span><i class="dot" style="background:#d97706;"></i> Inspectable POIs (P1–P8)</span>
     <span><i class="sq" style="background:#1d4ed8;"></i> Teleport Anchors (Keys 1–4)</span>
-    <span><i style="display:inline-block;width:16px;border-top:2px dashed #b45309;"></i> Primary Walkthrough Route (~130 m, 2–4 min)</span>
-    <span><i style="display:inline-block;width:12px;height:10px;border:1.2px dashed #4c7a96;"></i> Zenithal Skylight (Z4)</span>
+    <span><i class="sq" style="background:#fffdf7;border:1px solid #9b7b3e;"></i> Portals (PF_Door_Double, PF_Wall_Archway, PF_Wall_Archway_Narrow)</span>
+    <span><i class="sq" style="background:#6b6254;border-radius:0;"></i> Columns (PF_Corner_Pillar)</span>
+    <span><i class="sq" style="background:#8a6d52;border:1px solid #473526;"></i> Furniture (PF_Bench, PF_ReceptionDesk)</span>
+    <span><i class="sq" style="background:#9bc3d6;border:1px solid #3a6a80;"></i> Basins (PF_Basin_Module)</span>
+    <span><i class="sq" style="background:#f6f1e6;border:1px solid #5b5347;"></i> Stairs and ramp (PF_Stair_Ramp)</span>
+    <span><i style="display:inline-block;width:16px;border-top:2px dashed #b45309;"></i> Primary Walkthrough Route (~90 m, 2–4 min with inspections)</span>
+    <span><i style="display:inline-block;width:12px;height:10px;border:1.2px dashed #4c7a96;"></i> Zenithal Skylight (PF_Ceiling_Skylight, Z4)</span>
   </div>
 
   <h3>Zones Summary</h3>
@@ -382,8 +388,8 @@ def build_html(layout, webgl_url, repo_url):
 
 def main():
     parser = argparse.ArgumentParser(description="Generate Louvre_VE_Deliverable.pdf from plan/louvre_layout.json")
-    parser.add_argument("--webgl-url", default="https://<GITHUB_USERNAME>.github.io/<REPO_NAME>/", help="Playable WebGL GitHub Pages URL")
-    parser.add_argument("--repo-url", default="https://github.com/<GITHUB_USERNAME>/<REPO_NAME>", help="GitHub repository URL")
+    parser.add_argument("--webgl-url", default="https://evkune.github.io/louvre-virtual-environment/", help="Playable WebGL GitHub Pages URL")
+    parser.add_argument("--repo-url", default="https://github.com/Evkune/louvre-virtual-environment", help="GitHub repository URL")
     parser.add_argument("--output", default="deliverables/Louvre_VE_Deliverable.pdf", help="Output PDF path relative to project root")
     args = parser.parse_args()
 
