@@ -1,7 +1,7 @@
 # Le Louvre — Interactive Virtual Environment
 
 **Space:** Musée du Louvre, Paris (Cour Napoléon & Pyramide, Pavillon Denon Vestibule, Galerie des Sculptures / Galerie Daru, Salon des Peintures / Salle des États) — `2,048 m²` built at `1 Unity unit = 1 m` on a `2 × 2 m` modular grid.  
-**Authors:** Evan Gendrot & Amaury Dubuc-Tabouy (`@AmauryDubuc`)  
+**Authors:** Evan Gendrot & Amaury Dubuc--Tabouy (`@AmauryDubuc`)  
 **Course:** Programming of User Interfaces (UPM — ETSIINF, 2026–2027)
 
 ---
@@ -18,13 +18,13 @@
 
 ## Locomotion Technique & Justification
 
-Primary navigation uses continuous first-person camera-based locomotion (`CharacterController` + New Input System) with moderate speed and no camera head-bob to maintain **spatial coherence** while reducing visual-vestibular mismatch (**cybersickness**). An optional secondary teleportation mode (`1`–`4`) jumps between four fixed points of interest using a `0.25 s` **Fade Out-In** transition that avoids optical flow (**vection**) and preserves the user's current heading (**frame of reference**).
+Primary navigation is continuous first-person walking (`CharacterController` + New Input System): the space is compact (2,048 m², main route of about 90 m), and visitors on a keyboard and mouse already know this control scheme. Walking keeps **spatial coherence** between rooms, and the absence of camera head-bob limits visual-vestibular mismatch (**cybersickness**). An optional secondary teleportation mode (`1`–`4`) jumps between four fixed points of interest using a `0.25 s` **Fade Out-In** transition that avoids optical flow (**vection**) and preserves the user's current heading (**frame of reference**).
 
 ---
 
 ## Interaction Verb (`Inspect`)
 
-The environment focuses on a single interaction verb, **`Inspect`**, applied to 8 artworks and landmarks distributed across the courtyard and galleries. Aiming at an artwork within `4.5 m` triggers a camera raycast that highlights the object via `MaterialPropertyBlock` and displays a contextual prompt; pressing `E` (or left-clicking while locked) toggles an information panel with a subtle audio chime and updates persistent inspection progress.
+The environment focuses on a single interaction verb, **`Inspect`**, applied to 8 artworks and landmarks distributed across the courtyard and galleries. Aiming at an artwork within `4.5 m` triggers a camera raycast that highlights the object via `MaterialPropertyBlock` and displays a contextual prompt; pressing `E` (or left-clicking while the cursor is locked) opens an information panel with a subtle audio chime and updates the inspection counter. `E`, `Esc` or the `Close` button closes it.
 
 ---
 
@@ -52,7 +52,8 @@ Built with TextMeshPro on a responsive Canvas (`Scale With Screen Size`, `1920 �
 | `Left Click` (in viewport) | Lock mouse cursor for camera rotation |
 | `Mouse Move` | Look around (while cursor is locked) |
 | `Esc` | Release mouse cursor / close inspection panel |
-| `E` (or `Left Click` on target) | Toggle `Inspect` panel on targeted artwork |
+| `E` | Open / close the `Inspect` panel on the targeted artwork |
+| `Left Click` on target (cursor locked) | Open the `Inspect` panel |
 | `1` – `4` | Fade Out-In teleport to Cour Napoléon (`1`), Vestibule Denon (`2`), Galerie des Sculptures (`3`), Salon des Peintures (`4`) |
 | `H` | Show / hide the controls help bar |
 
@@ -75,7 +76,7 @@ All 19 structural, architectural, and furniture prefabs (floors, facades, window
 
 External assets used:
 
-- **Paintings (Public Domain — Wikimedia Commons, resized ≤ 1024 px):**
+- **Paintings (faithful reproductions, Public Domain — Wikimedia Commons, resized ≤ 1024 px):**
   - *Mona Lisa* (Leonardo da Vinci, c. 1503–1519) — `File:Mona Lisa, by Leonardo da Vinci, from C2RMF retouched.jpg` (Public Domain)
   - *The Wedding at Cana* (Paolo Veronese, 1563) — `File:Paolo Veronese 008.jpg` (Public Domain)
   - *The Raft of the Medusa* (Théodore Géricault, 1818–1819) — `File:JEAN LOUIS THÉODORE GÉRICAULT - La Balsa de la Medusa (Museo del Louvre, 1818-19).jpg` (Public Domain)
@@ -90,6 +91,8 @@ Generative AI tooling (**Antigravity** using **Gemini**, connected to the Unity 
 - Structuring and verifying the C# runtime scripts (`UnityEngine.InputSystem`, `CharacterController`, raycast inspection, and TextMeshPro HUD).
 - Writing the Editor scene-assembly script (`LouvreSceneBuilder.cs`) to place modular prefabs from `plan/louvre_layout.json` and run automated collider/raycast checks.
 - Generating the Python SVG-to-PDF floorplan script (`tools/generate_plan_pdf.py`) and reviewing English documentation clarity.
+
+**Claude** (Anthropic) was used to draft code comments and Inspector tooltips, run an automated check of the published WebGL build, and review this README and the PDF legend.
 
 All architectural layout decisions, visual verification in Unity 6, WebGL testing, and final curation were performed by the authors.
 
